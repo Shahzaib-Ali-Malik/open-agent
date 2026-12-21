@@ -16,3 +16,4 @@ export { default as unitConverter } from './unitConverter.js';
 export { default as weather } from './weather.js';
 export { default as wikipediaSummary } from './wikipediaSummary.js';
 export { default as youtubeTranscript } from './youtubeTranscript.js';
+export { default as pypiPackageInfo } from './pypiPackageInfo.js';
