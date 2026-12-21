@@ -1,3 +1,4 @@
+
 // Register every tool here, one alphabetized export per tool file.
 
 export { default as airQuality } from './airQuality.js';
@@ -14,6 +15,7 @@ export { default as ipCountry } from './ipCountry.js';
 export { default as npmPackage } from './npmPackage.js';
 export { default as postalCodeLookup } from './postalCodeLookup.js';
 export { default as publicHolidays } from './publicHolidays.js';
+export { default as pypiPackageInfo } from './pypiPackageInfo.js';
 export { default as recentEarthquakes } from './recentEarthquakes.js';
 export { default as safeJoke } from './safeJoke.js';
 export { default as tvShowInfo } from './tvShowInfo.js';
@@ -21,4 +23,3 @@ export { default as unitConverter } from './unitConverter.js';
 export { default as weather } from './weather.js';
 export { default as wikipediaSummary } from './wikipediaSummary.js';
 export { default as youtubeTranscript } from './youtubeTranscript.js';
-export { default as pypiPackageInfo } from './pypiPackageInfo.js';
