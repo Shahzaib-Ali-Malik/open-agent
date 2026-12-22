@@ -1,3 +1,4 @@
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import pypiPackageInfo from './pypiPackageInfo.js';
 
@@ -11,7 +12,6 @@ describe('pypi package info tool', () => {
     vi.restoreAllMocks();
   });
 
-  // Test 1: Package found successfully
   it('returns Python package information', async () => {
     vi.mocked(fetch).mockResolvedValue(
       Response.json({
@@ -44,7 +44,6 @@ describe('pypi package info tool', () => {
     );
   });
 
-  // Test 2: Missing optional fields
   it('handles missing optional package information', async () => {
     vi.mocked(fetch).mockResolvedValue(
       Response.json({
@@ -71,7 +70,6 @@ describe('pypi package info tool', () => {
     );
   });
 
-  // Test 3: Invalid package name
   it('rejects an invalid package name without calling fetch', async () => {
     await expect(
       pypiPackageInfo.invoke({ packageName: '../requests' }),
@@ -80,7 +78,6 @@ describe('pypi package info tool', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  // Test 4: Package not found
   it('reports when a package does not exist on PyPI', async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(null, { status: 404 }),
@@ -93,7 +90,6 @@ describe('pypi package info tool', () => {
     );
   });
 
-  // Test 5: Failed HTTP response
   it('reports an HTTP error', async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(null, { status: 500 }),
@@ -106,7 +102,6 @@ describe('pypi package info tool', () => {
     );
   });
 
-  // Test 6: Malformed JSON response
   it('throws a Zod validation error for malformed JSON', async () => {
     vi.mocked(fetch).mockResolvedValue(
       Response.json({
@@ -126,7 +121,6 @@ describe('pypi package info tool', () => {
     ).rejects.toThrow('Invalid input: expected string, received number');
   });
 
-  // Test 7: Homepage fallback
   it('uses project_urls Homepage when home_page is null', async () => {
     vi.mocked(fetch).mockResolvedValue(
       Response.json({

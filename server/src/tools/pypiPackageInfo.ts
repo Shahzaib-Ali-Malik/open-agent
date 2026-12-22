@@ -1,3 +1,4 @@
+
 import { tool } from 'langchain';
 import { z } from 'zod';
 
@@ -8,52 +9,55 @@ const packageName = z
   .trim()
   .regex(packageNameFormat, 'Invalid Package Name')
   .min(1)
-  .max(100, { message: 'Package name cannot be greater than 100 characters' })
+  .max(100, {
+    message: 'Package name cannot be greater than 100 characters',
+  })
   .describe('The Python package name to look up, e.g. requests');
 
-  const pypiResponse = z.object( {
-      info: z.object({
-        name: z.string(),
-        version: z.string(),
-        summary: z.string().nullable(),
-        requires_python: z.string().nullable(),
-        home_page: z.string().nullable(),
-        project_urls: z.record(z.string(), z.string()).nullable(),
-      })
-    });
+const pypiResponse = z.object({
+  info: z.object({
+    name: z.string(),
+    version: z.string(),
+    summary: z.string().nullable(),
+    requires_python: z.string().nullable(),
+    home_page: z.string().nullable(),
+    project_urls: z.record(z.string(), z.string()).nullable(),
+  }),
+});
 
 export default tool(
   async ({ packageName }) => {
-
-      const response = await fetch(`https://pypi.org/pypi/${encodeURIComponent(packageName)}/json`, {
+    const response = await fetch(
+      `https://pypi.org/pypi/${encodeURIComponent(packageName)}/json`,
+      {
         signal: AbortSignal.timeout(10_000),
-      });
+      },
+    );
 
-      
-      if(response.status === 404){
-        throw new Error(`PyPI has no package named "${packageName}".`);
-      }
-      
-      if (!response.ok) {
-        throw new Error(`PyPI request failed with status ${response.status}.`);
-      }
-      
-      const rawData: unknown = await response.json();
-      const data = pypiResponse.parse(rawData) ;
-      
+    if (response.status === 404) {
+      throw new Error(`PyPI has no package named "${packageName}".`);
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `PyPI request failed with status ${response.status}.`,
+      );
+    }
+
+    const rawData: unknown = await response.json();
+    const data = pypiResponse.parse(rawData);
 
     const info = data.info;
-    
+
     const summary = info.summary || 'not specified';
 
     const requiresPython = info.requires_python || 'not specified';
 
     const homePage =
-      info.home_page ??
-      info.project_urls?.Homepage ??
+      info.home_page ||
+      info.project_urls?.Homepage ||
       info.project_urls?.Home;
 
-    // 8. Return only the required information
     return [
       `Name: ${info.name}`,
       `Latest version: ${info.version}`,
@@ -61,11 +65,11 @@ export default tool(
       `Requires Python: ${requiresPython}`,
       ...(homePage ? [`Home page: ${homePage}`] : []),
     ].join('\n');
-     
   },
   {
     name: 'pypi_package_info',
-    description: 'Use this tool to retrieve the latest Python package information from PyPI.',
+    description:
+      'Use this tool to retrieve the latest Python package information from PyPI.',
     schema: z.object({ packageName }),
   },
 );
