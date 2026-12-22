@@ -1,4 +1,3 @@
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import pypiPackageInfo from './pypiPackageInfo.js';
 
@@ -105,5 +104,47 @@ describe('pypi package info tool', () => {
     ).rejects.toThrow(
       'PyPI request failed with status 500.',
     );
+  });
+
+  // Test 6: Malformed JSON response
+  it('throws a Zod validation error for malformed JSON', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({
+        info: {
+          name: 123,
+          version: '1.0.0',
+          summary: null,
+          requires_python: null,
+          home_page: null,
+          project_urls: null,
+        },
+      }),
+    );
+
+    await expect(
+      pypiPackageInfo.invoke({ packageName: 'requests' }),
+    ).rejects.toThrow('Invalid input: expected string, received number');
+  });
+
+  // Test 7: Homepage fallback
+  it('uses project_urls Homepage when home_page is null', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({
+        info: {
+          name: 'requests',
+          version: '2.32.5',
+          summary: 'Python HTTP for Humans.',
+          requires_python: '>=3.9',
+          home_page: null,
+          project_urls: {
+            Homepage: 'https://example.com',
+          },
+        },
+      }),
+    );
+
+    await expect(
+      pypiPackageInfo.invoke({ packageName: 'requests' }),
+    ).resolves.toContain('Home page: https://example.com');
   });
 });

@@ -11,6 +11,17 @@ const packageName = z
   .max(100, { message: 'Package name cannot be greater than 100 characters' })
   .describe('The Python package name to look up, e.g. requests');
 
+  const pypiResponse = z.object( {
+      info: z.object({
+        name: z.string(),
+        version: z.string(),
+        summary: z.string().nullable(),
+        requires_python: z.string().nullable(),
+        home_page: z.string().nullable(),
+        project_urls: z.record(z.string(), z.string()).nullable(),
+      })
+    });
+
 export default tool(
   async ({ packageName }) => {
 
@@ -18,24 +29,18 @@ export default tool(
         signal: AbortSignal.timeout(10_000),
       });
 
+      
       if(response.status === 404){
         throw new Error(`PyPI has no package named "${packageName}".`);
       }
-
+      
       if (!response.ok) {
         throw new Error(`PyPI request failed with status ${response.status}.`);
       }
       
-      const data = (await response.json()) as {
-      info: {
-        name: string;
-        version: string;
-        summary: string | null;
-        requires_python: string | null;
-        home_page: string | null;
-        project_urls: Record<string, string> | null;
-      };
-    };
+      const rawData: unknown = await response.json();
+      const data = pypiResponse.parse(rawData) ;
+      
 
     const info = data.info;
     
@@ -44,8 +49,8 @@ export default tool(
     const requiresPython = info.requires_python || 'not specified';
 
     const homePage =
-      info.home_page ||
-      info.project_urls?.Homepage ||
+      info.home_page ??
+      info.project_urls?.Homepage ??
       info.project_urls?.Home;
 
     // 8. Return only the required information
