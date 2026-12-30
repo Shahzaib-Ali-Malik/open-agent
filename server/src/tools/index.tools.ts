@@ -1,5 +1,5 @@
-
 // Register every tool here, one alphabetized export per tool file.
+
 export { default as airQuality } from './airQuality.js';
 export { default as analyzeTable } from './analyzeTable.js';
 export { default as arxivSearch } from './arxivSearch.js';
@@ -20,6 +20,7 @@ export { default as distanceBetween } from './distanceBetween.js';
 export { default as dnsLookup } from './dnsLookup.js';
 export { default as domainLookup } from './domainLookup.js';
 export { default as githubRepo } from './githubRepo.js';
+export { default as githubUser } from './githubUser.js';
 export { default as gstCalculator } from './gstCalculator.js';
 export { default as hackerNewsTopStories } from './hackerNewsTopStories.js';
 export { default as huggingFaceModelSearch } from './huggingFaceModelSearch.js';
@@ -34,6 +35,7 @@ export { default as onThisDay } from './onThisDay.js';
 export { default as postalCodeLookup } from './postalCodeLookup.js';
 export { default as publicHolidays } from './publicHolidays.js';
 export { default as pypiPackageInfo } from './pypiPackageInfo.js';
+export { default as randomPick } from './randomPick.js';
 export { default as readUrl } from './readUrl.js';
 export { default as recentEarthquakes } from './recentEarthquakes.js';
 export { default as recipeSearch } from './recipeSearch.js';
